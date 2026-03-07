@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ida il gioco</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #0f0f1a;
+    color: #eaeaea;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .screen { display: none; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; width: 100%; max-width: 480px; margin: 0 auto; padding: 32px 20px; text-align: center; }
+  .screen.active { display: flex; }
+
+  /* HOME */
+  .home-icon { font-size: 4.5rem; margin-bottom: 20px; }
+  .home-title { font-size: 2rem; font-weight: 900; color: #f5a623; margin-bottom: 10px; letter-spacing: -0.5px; }
+  .home-sub { color: #7a8090; font-size: 0.95rem; line-height: 1.7; margin-bottom: 40px; max-width: 320px; }
+
+  .btn-main {
+    background: #e94560;
+    color: white;
+    border: none;
+    padding: 16px 52px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(233,69,96,0.4);
+    transition: transform 0.1s;
+  }
+  .btn-main:active { transform: scale(0.96); }
+
+  .btn-sec {
+    background: transparent;
+    border: 2px solid #1e2a3a;
+    color: #7a8090;
+    padding: 12px 36px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: transform 0.1s;
+  }
+  .btn-sec:active { transform: scale(0.96); }
+
+  /* GAME HEADER */
+  .game-top {
+    width: 100%;
+    padding: 0 0 20px;
+    border-bottom: 1px solid #1e2a3a;
+    margin-bottom: 24px;
+  }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .q-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #7a8090; font-weight: 700; }
+  .score-pill { background: #1e2a3a; color: #f5a623; padding: 4px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 800; }
+
+  .prog-bg { height: 5px; background: #1e2a3a; border-radius: 4px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #e94560, #f5a623); border-radius: 4px; transition: width 0.4s; }
+
+  /* QUESTION */
+  .cat-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 2px; color: #f5a623; font-weight: 700; margin-bottom: 14px; }
+
+  .q-card {
+    background: #16213e;
+    border: 1px solid #1e2a3a;
+    border-radius: 20px;
+    padding: 30px 24px;
+    width: 100%;
+    margin-bottom: 32px;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .q-card.fade { opacity: 0; transform: translateX(-30px); }
+
+  .q-text { font-size: 1.08rem; line-height: 1.75; font-style: italic; color: #dde4f0; }
+
+  /* ANSWER BUTTONS */
+  .ans-row { display: flex; gap: 14px; width: 100%; }
+
+  .ans-btn {
+    flex: 1;
+    padding: 18px 10px;
+    border-radius: 16px;
+    border: 2px solid;
+    background: transparent;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .ans-btn:active { transform: scale(0.95); }
+  .ans-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+  .btn-vero { border-color: #2e5e32; color: #81c784; }
+  .btn-vero:not(:disabled):hover { background: rgba(76,175,80,0.15); }
+  .btn-falso { border-color: #6b1f1f; color: #e57373; }
+  .btn-falso:not(:disabled):hover { background: rgba(233,69,96,0.15); }
+
+  .btn-vero.flash-ok, .btn-falso.flash-ok { background: rgba(76,175,80,0.3); border-color: #4caf50; }
+  .btn-vero.flash-no, .btn-falso.flash-no { background: rgba(233,69,96,0.25); border-color: #e94560; }
+
+  /* Feedback */
+  .feedback-pop {
+    font-size: 3.5rem;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    transition: all 0.18s;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .feedback-pop.show { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  .feedback-pop.out { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+
+  .q-area { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+
+  /* RESULT */
+  #result { gap: 4px; }
+  .res-icon { font-size: 3.8rem; margin-bottom: 12px; }
+  .res-score { font-size: 3.2rem; font-weight: 900; color: #eaeaea; line-height: 1; }
+  .res-score-sub { color: #7a8090; font-size: 0.9rem; margin-bottom: 28px; font-style: italic; }
+
+  .secret-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 3px; color: #7a8090; margin-bottom: 12px; }
+
+  .word-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .word-group { display: flex; gap: 4px; }
+
+  .word-sep { width: 12px; }
+
+  .w-letter {
+    width: 36px;
+    height: 42px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    animation: popIn 0.35s ease both;
+  }
+  .w-letter.ok { background: rgba(76,175,80,0.18); border: 2px solid #4caf50; color: #81c784; }
+  .w-letter.miss { background: rgba(233,69,96,0.1); border: 2px solid #3a1515; color: #3a1515; }
+
+  @keyframes popIn {
+    0% { transform: scale(0) rotate(-8deg); opacity: 0; }
+    65% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Summary list */
+  .summary { width: 100%; max-width: 400px; margin-bottom: 28px; }
+  .sum-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    margin-bottom: 5px;
+    font-size: 0.84rem;
+    text-align: left;
+  }
+  .sum-item.ok { background: rgba(76,175,80,0.08); }
+  .sum-item.no { background: rgba(233,69,96,0.06); }
+  .sum-icon { font-size: 1rem; flex-shrink: 0; }
+  .sum-q { flex: 1; color: #9aa0ae; }
+  .sum-ans { font-weight: 700; font-size: 0.8rem; }
+  .sum-ans.ok { color: #4caf50; }
+  .sum-ans.no { color: #e94560; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div class="home-icon">🔐</div>
+  <div class="home-title">Il Gioco Segreto</div>
+  <div class="home-sub">Rispondi a 10 domande di cultura generale.<br>Le tue risposte genereranno una frase segreta.<br>Scopri cosa nascondono!</div>
+  <button class="btn-main" onclick="startGame()">▶ Inizia</button>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="game">
+  <div class="game-top" style="width:100%">
+    <div class="top-row">
+      <span class="q-label" id="q-label">Domanda 1 / 10</span>
+      <span class="score-pill">⭐ <span id="score-num">0</span></span>
+    </div>
+    <div class="prog-bg"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  </div>
+
+  <div class="q-area">
+    <div class="cat-badge" id="cat"></div>
+    <div class="q-card" id="qcard">
+      <div class="q-text" id="qtext"></div>
+    </div>
+    <div class="feedback-pop" id="fbpop">✅</div>
+    <div class="ans-row">
+      <button class="ans-btn btn-vero" id="bv" onclick="answer(true)">✅ VERO</button>
+      <button class="ans-btn btn-falso" id="bf" onclick="answer(false)">❌ FALSO</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="result">
+  <div class="res-icon" id="res-icon">🎉</div>
+  <div class="res-score" id="res-score">0</div>
+  <div class="res-score-sub">risposte corrette su 10</div>
+
+  <div class="secret-label">La frase segreta è</div>
+  <div class="word-wrap" id="word-wrap"></div>
+
+  <div class="summary" id="summary"></div>
+
+  <button class="btn-main" onclick="startGame()">🔄 Rigioca</button>
+  <button class="btn-sec" onclick="show('home')">🏠 Home</button>
+</div>
+
+<script>
+// TARGET: "conlanonna" → split: "con" "la" "nonna"
+var TARGET = "conlanonna";
+var GROUPS = [3, 2, 5]; // con | la | nonna
+
+// 10 domande difficili, risposte nell'ordine che genera conlanonna
+// Risposta TRUE → lettera dalla colonna VERO, FALSE → da FALSO
+// Costruiamo le domande così che le risposte CORRETTE diano c,o,n,l,a,n,o,n,n,a
+
+var QUESTIONS = [
+  {
+    q: "Il Lago di Garda è il lago più grande d'Italia.",
+    correct: true,
+    category: "🌍 Geografia"
+  },
+  {
+    q: "L'osmio è l'elemento chimico con la densità più alta.",
+    correct: true,
+    category: "🔬 Chimica"
+  },
+  {
+    q: "La Grande Muraglia cinese è visibile a occhio nudo dalla Luna.",
+    correct: false,
+    category: "🌍 Storia"
+  },
+  {
+    q: "Leonardo da Vinci era mancino.",
+    correct: true,
+    category: "🎨 Arte"
+  },
+  {
+    q: "Il cuore di un polpo ha tre camere.",
+    correct: false,
+    category: "🐙 Biologia"
+  },
+  {
+    q: "Napoleone Bonaparte misurava circa 1,57 metri.",
+    correct: false,
+    category: "📜 Storia"
+  },
+  {
+    q: "La Torre di Pisa ha iniziato ad inclinarsi durante la costruzione.",
+    correct: true,
+    category: "🏛️ Architettura"
+  },
+  {
+    q: "Il sole tramonta a est.",
+    correct: false,
+    category: "🌅 Astronomia"
+  },
+  {
+    q: "Gli elefanti sono gli unici animali che non riescono a saltare.",
+    correct: false,
+    category: "🐘 Natura"
+  },
+  {
+    q: "Il monte Everest è la montagna più alta del mondo misurata dal livello del mare.",
+    correct: true,
+    category: "🏔️ Geografia"
+  }
+];
+
+// Le lettere generate dalle risposte corrette nell'ordine
+// Verifichiamo: correct = [T,T,F,T,F,F,T,F,F,T]
+// Per generare c,o,n,l,a,n,o,n,n,a dobbiamo assegnare ogni lettera alla risposta CORRETTA
+// La logica: rispondere CORRETTAMENTE alla domanda i rivela TARGET[i]
+// Non mostriamo quale lettera corrisponde — solo alla fine appare la frase
+
+var current = 0;
+var score = 0;
+var answers = []; // {userCorrect: bool}
+var busy = false;
+
+function shuffle(arr) {
+  // NON mescoliamo: l'ordine deve preservare la sequenza delle lettere
+  return arr;
+}
+
+function startGame() {
+  current = 0;
+  score = 0;
+  answers = [];
+  busy = false;
+  show('game');
+  renderQ();
+}
+
+function renderQ() {
+  var q = QUESTIONS[current];
+  document.getElementById('q-label').textContent = 'Domanda ' + (current+1) + ' / 10';
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('prog').style.width = (current * 10) + '%';
+  document.getElementById('cat').textContent = q.category;
+  document.getElementById('qtext').textContent = q.q;
+  document.getElementById('qcard').classList.remove('fade');
+  document.getElementById('bv').disabled = false;
+  document.getElementById('bf').disabled = false;
+  document.getElementById('bv').className = 'ans-btn btn-vero';
+  document.getElementById('bf').className = 'ans-btn btn-falso';
+  busy = false;
+}
+
+function answer(userSays) {
+  if (busy) return;
+  busy = true;
+
+  var q = QUESTIONS[current];
+  var correct = (userSays === q.correct);
+
+  document.getElementById('bv').disabled = true;
+  document.getElementById('bf').disabled = true;
+
+  // Flash button
+  var btn = userSays ? document.getElementById('bv') : document.getElementById('bf');
+  btn.className = btn.className + (correct ? ' flash-ok' : ' flash-no');
+
+  // Feedback emoji
+  var fb = document.getElementById('fbpop');
+  fb.textContent = correct ? '✅' : '❌';
+  fb.className = 'feedback-pop show';
+  setTimeout(function(){ fb.className = 'feedback-pop out'; }, 650);
+
+  if (correct) score++;
+  answers.push({ correct: correct, q: q.q, userSays: userSays, rightAnswer: q.correct });
+
+  setTimeout(function(){
+    document.getElementById('qcard').classList.add('fade');
+    setTimeout(function(){
+      current++;
+      if (current >= 10) showResult();
+      else renderQ();
+    }, 240);
+  }, 750);
+}
+
+function showResult() {
+  document.getElementById('prog').style.width = '100%';
+  document.getElementById('res-score').textContent = score;
+
+  var icons = ['😅','😅','😅','😊','😊','😊','🌟','🌟','🏆','🏆','🏆'];
+  document.getElementById('res-icon').textContent = icons[score] || '🎉';
+
+  // Build word groups
+  var wrap = document.getElementById('word-wrap');
+  wrap.innerHTML = '';
+  var pos = 0;
+  for (var g = 0; g < GROUPS.length; g++) {
+    var grpDiv = document.createElement('div');
+    grpDiv.className = 'word-group';
+    for (var l = 0; l < GROUPS[g]; l++) {
+      var letter = TARGET[pos];
+      var isOk = answers[pos] && answers[pos].correct;
+      var box = document.createElement('div');
+      box.className = 'w-letter ' + (isOk ? 'ok' : 'miss');
+      box.textContent = isOk ? letter : '?';
+      box.style.animationDelay = (pos * 0.07) + 's';
+      grpDiv.appendChild(box);
+      pos++;
+    }
+    wrap.appendChild(grpDiv);
+    if (g < GROUPS.length - 1) {
+      var sep = document.createElement('div');
+      sep.className = 'word-sep';
+      wrap.appendChild(sep);
+    }
+  }
+
+  // Summary
+  var sum = document.getElementById('summary');
+  sum.innerHTML = '';
+  for (var i = 0; i < answers.length; i++) {
+    var a = answers[i];
+    var div = document.createElement('div');
+    div.className = 'sum-item ' + (a.correct ? 'ok' : 'no');
+    var qShort = a.q.length > 42 ? a.q.substring(0, 42) + '…' : a.q;
+    div.innerHTML =
+      '<span class="sum-icon">' + (a.correct ? '✅' : '❌') + '</span>' +
+      '<span class="sum-q">' + qShort + '</span>' +
+      '<span class="sum-ans ' + (a.correct ? 'ok' : 'no') + '">' +
+        (a.correct ? 'Giusto' : (a.rightAnswer ? 'VERO' : 'FALSO')) +
+      '</span>';
+    sum.appendChild(div);
+  }
+
+  show('result');
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
