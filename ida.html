@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20 Indovinelli per Adulti</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #111827;
+    color: #f3f0e8;
+    font-family: Georgia, 'Times New Roman', serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  header {
+    text-align: center;
+    padding: 48px 20px 36px;
+    border-bottom: 1px solid #2d3748;
+  }
+
+  header h1 {
+    font-size: 2.4rem;
+    color: #d4a843;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: #9ca3af;
+    font-style: italic;
+    font-size: 1rem;
+  }
+
+  .progress-bar-wrap {
+    background: #1f2937;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid #2d3748;
+  }
+
+  .bar-bg {
+    flex: 1;
+    height: 6px;
+    background: #374151;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: #d4a843;
+    width: 0%;
+    transition: width 0.4s;
+    border-radius: 4px;
+  }
+
+  .bar-label {
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: #9ca3af;
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    color: #d4a843;
+    margin: 40px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #374151;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .card {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: #d4a843; }
+
+  .card.open { border-color: #d4a843; background: #1a2332; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+  }
+
+  .num {
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: #6b7280;
+    min-width: 26px;
+    padding-top: 2px;
+  }
+
+  .question {
+    flex: 1;
+    font-size: 1rem;
+    line-height: 1.7;
+    font-style: italic;
+    color: #e5e0d5;
+  }
+
+  .arrow {
+    font-size: 1rem;
+    color: #6b7280;
+    transition: transform 0.3s;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .card.open .arrow {
+    transform: rotate(90deg);
+    color: #d4a843;
+  }
+
+  .answer-wrap {
+    display: none;
+    padding: 0 20px 18px 60px;
+    border-top: 1px solid #374151;
+  }
+
+  .card.open .answer-wrap { display: block; }
+
+  .ans-label {
+    font-family: monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #d4a843;
+    margin-bottom: 4px;
+    margin-top: 14px;
+  }
+
+  .ans-text {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .ans-explain {
+    font-size: 0.9rem;
+    color: #9ca3af;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .scorebox {
+    margin: 50px auto 0;
+    max-width: 400px;
+    text-align: center;
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 32px 24px;
+  }
+
+  .scorebox h3 {
+    font-size: 1rem;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    font-family: monospace;
+  }
+
+  .score-num {
+    font-size: 4rem;
+    color: #d4a843;
+    font-weight: bold;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .score-sub {
+    color: #6b7280;
+    font-style: italic;
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid #d4a843;
+    color: #d4a843;
+    padding: 10px 28px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .reset-btn:hover { background: rgba(212,168,67,0.12); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>20 Indovinelli per Adulti</h1>
+  <p>Clicca su ogni indovinello per scoprire la risposta</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
+  <div class="bar-label" id="bar-label">0 / 20</div>
+</div>
+
+<div class="container">
+
+  <div class="section-title">🔷 Logica &amp; Ragionamento</div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">01</div>
+      <div class="question">Un uomo vive al 30° piano. Ogni mattina prende l'ascensore fino in basso. La sera, se è solo, sale fino al 15° e poi fa le scale. Se c'è qualcun altro, sale fino al 30°. Perché?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">L'uomo è nano.</div>
+      <div class="ans-explain">Riesce a premere solo il pulsante del piano 15 da solo. Quando c'è qualcun altro, chiede di premere il 30°.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">02</div>
+      <div class="question">Quante volte puoi sottrarre 10 dal numero 100?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Una sola volta.</div>
+      <div class="ans-explain">Dopo la prima sottrazione il numero non è più 100, è 90. Quindi non stai più sottraendo da 100.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">03</div>
+      <div class="question">Due padri e due figli vanno a pesca. Pescano 3 pesci, uno a testa. Com'è possibile?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Sono tre persone: nonno, padre e figlio.</div>
+      <div class="ans-explain">Il padre è sia padre (per il figlio) che figlio (per il nonno). Tre persone, due padri e due figli.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">04</div>
+      <div class="question">Una donna spara a suo marito, poi lo tiene sott'acqua per 5 minuti. Poco dopo escono a cena insieme. Come mai?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">La donna è una fotografa.</div>
+      <div class="ans-explain">Ha "sparato" una foto e l'ha sviluppata in camera oscura nell'acqua del fissativo. Poi sono andati a cena.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">05</div>
+      <div class="question">In una corsa, superi il secondo classificato. In che posizione sei adesso?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Secondo.</div>
+      <div class="ans-explain">Se superi chi è secondo, prendi esattamente il suo posto — il secondo. Non puoi diventare primo senza superare il primo.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">06</div>
+      <div class="question">Hai una candela, un camino e una lampada a gas. Hai un solo fiammifero. Cosa accendi per primo?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Il fiammifero.</div>
+      <div class="ans-explain">Bisogna prima accendere il fiammifero per poter accendere qualsiasi altra cosa.</div>
+    </div>
+  </div>
+
+  <div class="section-title">🔴 Difficili &amp; Cervellotici</div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">07</div>
+      <div class="question">Sono leggero come una piuma, ma nemmeno l'uomo più forte del mondo può tenermi per più di qualche minuto. Cosa sono?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Il respiro.</div>
+      <div class="ans-explain">Puoi trattenere il respiro solo per pochi minuti, anche se sei l'atleta più forte del mondo.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">08</div>
+      <div class="question">Esiste ma non si tocca, è ovunque ma non si vede, viene nominata ma non si trova. Cos'è?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Il nulla.</div>
+      <div class="ans-explain">Il nulla esiste come concetto, è ovunque non ci sia qualcosa, e viene costantemente nominato pur non avendo esistenza fisica.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">09</div>
+      <div class="question">Un uomo entra in un bar e chiede acqua al barista. Il barista punta una pistola in faccia all'uomo. L'uomo dice "grazie" e se ne va. Perché?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">L'uomo aveva il singhiozzo.</div>
+      <div class="ans-explain">Il barista lo ha spaventato per farglielo passare — rimedio popolare contro il singhiozzo. Ha funzionato, e l'uomo ha ringraziato.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">10</div>
+      <div class="question">Se ci sono 3 mele e ne prendi 2, quante mele hai?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Hai 2 mele.</div>
+      <div class="ans-explain">La domanda chiede quante mele hai TU, non quante ne restano sul tavolo. Ne hai prese 2, quindi ne hai 2.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">11</div>
+      <div class="question">Cosa può viaggiare in tutto il mondo restando sempre nello stesso angolo?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Un francobollo.</div>
+      <div class="ans-explain">Il francobollo viaggia incollato nell'angolo di una busta, percorrendo migliaia di km senza mai muoversi dalla sua posizione.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">12</div>
+      <div class="question">Ho città ma nessun palazzo, montagne ma nessuna foresta, acqua ma nessun pesce. Cosa sono?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Una mappa.</div>
+      <div class="ans-explain">Le mappe rappresentano città, montagne e fiumi come simboli, senza che ci siano gli oggetti reali fisicamente su di esse.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">13</div>
+      <div class="question">Più me ne togli, più divento grande. Cosa sono?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Una buca.</div>
+      <div class="ans-explain">Più terra togli scavando, più la buca si allarga e si approfondisce.</div>
+    </div>
+  </div>
+
+  <div class="section-title">🟢 Cultura Generale</div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">14</div>
+      <div class="question">Qual è l'unico paese il cui nome inizia con "A" e non finisce con "A"?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Afghanistan.</div>
+      <div class="ans-explain">Albania, Algeria, Argentina, Australia... tutti finiscono in "A". L'Afghanistan è l'unica eccezione.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">15</div>
+      <div class="question">Chi ha inventato il personaggio di Sherlock Holmes?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Arthur Conan Doyle.</div>
+      <div class="ans-explain">Holmes apparve per la prima volta nel 1887 in "Uno studio in rosso". Conan Doyle scrisse 60 storie con lui protagonista.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">16</div>
+      <div class="question">Quante facce ha un icosaedro regolare?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">20 facce triangolari.</div>
+      <div class="ans-explain">È uno dei cinque solidi platonici. Ha 20 facce equilatere, 12 vertici e 30 spigoli — è la forma del dado D20 nei giochi di ruolo.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">17</div>
+      <div class="question">In quale anno cadde il Muro di Berlino?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">1989 (9 novembre).</div>
+      <div class="ans-explain">Costruito nel 1961, la sua caduta simboleggiò la fine della Guerra Fredda e portò alla riunificazione della Germania nel 1990.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">18</div>
+      <div class="question">Qual è l'elemento chimico più abbondante nell'universo?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Idrogeno (H).</div>
+      <div class="ans-explain">Costituisce circa il 75% della massa visibile dell'universo. È il combustibile delle stelle attraverso la fusione nucleare.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">19</div>
+      <div class="question">Chi dipinse "La persistenza della memoria" con gli orologi che si sciolgono?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Salvador Dalí.</div>
+      <div class="ans-explain">Dipinto nel 1931, è uno dei simboli del Surrealismo. Dalí disse di essersi ispirato a un camembert che si scioglieva al sole.</div>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="num">20</div>
+      <div class="question">Qual è il paese più piccolo del mondo per superficie?</div>
+      <div class="arrow">&#9654;</div>
+    </div>
+    <div class="answer-wrap">
+      <div class="ans-label">Risposta</div>
+      <div class="ans-text">Il Vaticano.</div>
+      <div class="ans-explain">Con circa 0,44 km², è interamente racchiuso dentro Roma ed è la sede della Chiesa Cattolica.</div>
+    </div>
+  </div>
+
+  <div class="scorebox">
+    <h3>Punteggio</h3>
+    <div class="score-num" id="score">0</div>
+    <div class="score-sub">indovinelli risolti su 20</div>
+    <button class="reset-btn" onclick="resetAll()">&#8635; Ricomincia</button>
+  </div>
+
+</div>
+
+<script>
+  var opened = 0;
+
+  function toggle(card) {
+    var isOpen = card.classList.contains('open');
+    if (isOpen) {
+      card.classList.remove('open');
+      opened--;
+    } else {
+      card.classList.add('open');
+      opened++;
+    }
+    update();
+  }
+
+  function update() {
+    var pct = (opened / 20) * 100;
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('bar-label').textContent = opened + ' / 20';
+    document.getElementById('score').textContent = opened;
+  }
+
+  function resetAll() {
+    var cards = document.querySelectorAll('.card');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.remove('open');
+    }
+    opened = 0;
+    update();
+  }
+</script>
+
+</body>
+</html>
