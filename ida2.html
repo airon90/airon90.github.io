@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>La sofferenza di Ida Concetta</title>
+<title>La sofferenza di Concetta Ida</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -131,14 +131,13 @@
 
   .btn-vero { border-color: #2ea043; color: #3fb950; }
   .btn-falso { border-color: #da3633; color: #f85149; }
-
-  /* Feedback neutro — non rivela se giusto o sbagliato */
   .ans-btn.tapped { background: #21262d; border-color: #8b949e; color: #8b949e; }
 
   /* RESULT */
-  #result { gap: 2px; }
+  #result { justify-content: center; gap: 0; }
 
-  .res-title { font-size: 1.5rem; font-weight: 900; color: #e6edf3; margin-bottom: 6px; margin-top: 12px; }
+  .res-icon { font-size: 3.5rem; margin-bottom: 12px; }
+  .res-title { font-size: 1.5rem; font-weight: 900; color: #e6edf3; margin-bottom: 6px; }
   .res-sub { color: #7d8590; font-size: 0.88rem; margin-bottom: 32px; font-style: italic; }
 
   .secret-eyebrow { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 3px; color: #7d8590; margin-bottom: 14px; }
@@ -148,7 +147,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    margin-bottom: 40px;
+    margin-bottom: 44px;
     flex-wrap: wrap;
   }
 
@@ -177,34 +176,6 @@
   }
 
   .word-divider { font-size: 1.5rem; color: #30363d; font-weight: 900; }
-
-  /* Risposte corrette reveal */
-  .answers-reveal { width: 100%; max-width: 420px; margin-bottom: 30px; }
-  .ans-reveal-title {
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: #7d8590;
-    margin-bottom: 10px;
-    text-align: left;
-  }
-
-  .ans-row-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 8px;
-    margin-bottom: 4px;
-    background: #161b22;
-    border: 1px solid #21262d;
-  }
-
-  .ans-num { font-size: 0.7rem; font-weight: 700; color: #8b949e; min-width: 20px; padding-top: 2px; font-family: monospace; }
-  .ans-q-text { flex: 1; font-size: 0.82rem; color: #8b949e; line-height: 1.5; }
-  .ans-correct-label { font-size: 0.75rem; font-weight: 800; white-space: nowrap; padding-top: 2px; }
-  .ans-correct-label.v { color: #3fb950; }
-  .ans-correct-label.f { color: #f85149; }
 </style>
 </head>
 <body>
@@ -212,10 +183,10 @@
 <!-- HOME -->
 <div class="screen active" id="home">
   <div class="home-icon">🔐</div>
-  <div class="home-title">La sofferenza di Ida Concetta</div>
+  <div class="home-title">La sofferenza di Concetta Ida</div>
   <div class="home-desc">
     Rispondi a 10 domande Vero o Falso.<br>
-    Le tue risposte genereranno una frase segreta di tre parole: 3 lettere, 2 lettere e 5 lettere.<br>
+    Le tue risposte genereranno una frase segreta di 10 lettere.<br>
     Scoprirai la frase solo alla fine.
   </div>
   <button class="btn-start" onclick="startGame()">▶ Inizia</button>
@@ -244,111 +215,82 @@
 
 <!-- RESULT -->
 <div class="screen" id="result">
-  <div style="font-size:3.5rem">🎲</div>
+  <div class="res-icon">🎲</div>
   <div class="res-title">La tua frase segreta</div>
   <div class="res-sub">Generata dalle tue risposte</div>
-
   <div class="secret-eyebrow">Ecco cosa hai composto</div>
   <div class="phrase-wrap" id="phrase-wrap"></div>
-
-  <div class="answers-reveal">
-    <div class="ans-reveal-title">Le risposte corrette erano</div>
-    <div id="answers-list"></div>
-  </div>
-
   <button class="btn-start" onclick="startGame()">🔄 Rigioca</button>
   <button class="btn-retry" onclick="show('home')">🏠 Home</button>
 </div>
 
 <script>
 /*
-  MECCANICA:
-  - Ci sono 10 domande.
-  - Ogni domanda ha due possibili lettere: una se rispondi VERO, una se rispondi FALSO.
-  - Le lettere sono costruite in modo che le risposte CORRETTE generino "conlanonna".
-  - Ma se rispondi in modo errato, ottieni una lettera diversa.
-  - Alla fine la frase dipende davvero da cosa hai risposto.
-  - Nessun feedback durante il gioco.
-
-  TARGET: c-o-n-l-a-n-o-n-n-a
-  GRUPPI: CON (3) | LA (2) | NONNA (5)
-
-  Per ogni domanda:
-    letteraSeVero, letteraSeFalso
-  Le risposte corrette generano TARGET[i].
-
-  Domanda 1: corretta=FALSO → letteraSeVero='x', letteraSeFalso='c'
-  Domanda 2: corretta=FALSO → letteraSeVero='y', letteraSeFalso='o'
-  Domanda 3: corretta=VERO  → letteraSeVero='n', letteraSeFalso='z'
-  Domanda 4: corretta=FALSO → letteraSeVero='w', letteraSeFalso='l'
-  Domanda 5: corretta=FALSO → letteraSeVero='k', letteraSeFalso='a'
-  Domanda 6: corretta=FALSO → letteraSeVero='m', letteraSeFalso='n'
-  Domanda 7: corretta=VERO  → letteraSeVero='o', letteraSeFalso='p'
-  Domanda 8: corretta=FALSO → letteraSeVero='q', letteraSeFalso='n'
-  Domanda 9: corretta=FALSO → letteraSeVero='r', letteraSeFalso='n'
-  Domanda 10: corretta=VERO → letteraSeVero='a', letteraSeFalso='s'
+  TARGET: c-o-n-l-a-n-o-n-n-a  →  CON · LA · NONNA
+  Ogni domanda ha letterV e letterF.
+  Risposta corretta → lettera giusta → forma "conlanonna".
+  Nessun feedback durante né dopo.
 */
-
 var QUESTIONS = [
   {
-    q: "Il Colosseo di Roma fu completato durante il regno dell'imperatore Adriano.",
+    q: "Il punto di ebollizione dell'acqua scende all'aumentare della pressione atmosferica.",
     correct: false,
     letterV: "x", letterF: "c",
-    category: "📜 Storia Antica"
+    category: "⚗️ Fisica"
   },
   {
-    q: "L'oro è il metallo con la maggiore conducibilità elettrica al mondo.",
-    correct: false,
-    letterV: "y", letterF: "o",
-    category: "⚗️ Chimica"
-  },
-  {
-    q: "La Groenlandia appartiene politicamente alla Danimarca.",
+    q: "Cleopatra visse cronologicamente più vicina alla costruzione della Torre Eiffel che a quella delle Piramidi di Giza.",
     correct: true,
-    letterV: "n", letterF: "z",
-    category: "🌍 Geopolitica"
-  },
-  {
-    q: "La Traviata fu composta da Giacomo Puccini.",
-    correct: false,
-    letterV: "w", letterF: "l",
-    category: "🎼 Musica Classica"
-  },
-  {
-    q: "I polpi hanno due cuori.",
-    correct: false,
-    letterV: "k", letterF: "a",
-    category: "🐙 Biologia"
-  },
-  {
-    q: "La scrittura cuneiforme fu inventata dagli Egizi.",
-    correct: false,
-    letterV: "m", letterF: "n",
+    letterV: "o", letterF: "z",
     category: "📜 Storia"
   },
   {
-    q: "Il corpo umano contiene più batteri che cellule umane.",
-    correct: true,
-    letterV: "o", letterF: "p",
-    category: "🔬 Biologia"
+    q: "Il neon è un elemento chimico reattivo che forma facilmente composti stabili.",
+    correct: false,
+    letterV: "w", letterF: "n",
+    category: "⚗️ Chimica"
   },
   {
-    q: "Lo Stretto di Magellano separa l'America del Sud dall'Antartide.",
+    q: "Oxford University è stata fondata prima dell'impero azteco.",
+    correct: false,
+    letterV: "k", letterF: "l",
+    category: "🏛️ Storia"
+  },
+  {
+    q: "I ragni hanno sei zampe.",
+    correct: false,
+    letterV: "p", letterF: "a",
+    category: "🕷️ Biologia"
+  },
+  {
+    q: "La lingua più parlata al mondo come lingua madre è lo spagnolo.",
     correct: false,
     letterV: "q", letterF: "n",
-    category: "🌊 Geografia"
+    category: "🌐 Linguistica"
   },
   {
-    q: "Il romanzo '1984' fu scritto da Aldous Huxley.",
-    correct: false,
-    letterV: "r", letterF: "n",
-    category: "📚 Letteratura"
-  },
-  {
-    q: "Il Sole impiega circa 225 milioni di anni per orbitare attorno al centro della Via Lattea.",
+    q: "Il suono viaggia più velocemente nell'acqua che nell'aria.",
     correct: true,
-    letterV: "a", letterF: "s",
-    category: "🌌 Astronomia"
+    letterV: "o", letterF: "r",
+    category: "🔊 Fisica"
+  },
+  {
+    q: "L'Australia è l'unico paese al mondo che è anche un continente.",
+    correct: false,
+    letterV: "s", letterF: "n",
+    category: "🌍 Geografia"
+  },
+  {
+    q: "Il cuore di una balena azzurra è abbastanza grande da permettere a un uomo adulto di strisciare attraverso le sue arterie.",
+    correct: false,
+    letterV: "t", letterF: "n",
+    category: "🐋 Biologia"
+  },
+  {
+    q: "Nella tavola periodica, il numero atomico dell'oro (Au) è 79.",
+    correct: true,
+    letterV: "a", letterF: "u",
+    category: "⚗️ Chimica"
   }
 ];
 
@@ -400,7 +342,6 @@ function answer(userSays) {
   document.getElementById('bv').disabled = true;
   document.getElementById('bf').disabled = true;
 
-  // Feedback visivo neutro — non rivela giusto/sbagliato
   var tapped = userSays ? document.getElementById('bv') : document.getElementById('bf');
   tapped.className = tapped.className + ' tapped';
 
@@ -420,14 +361,11 @@ function answer(userSays) {
 function showResult() {
   document.getElementById('prog').style.width = '100%';
 
-  // Costruisci la frase dalle risposte dell'utente
   var generated = '';
   for (var i = 0; i < 10; i++) {
-    var q = QUESTIONS[i];
-    generated += userAnswers[i] ? q.letterV : q.letterF;
+    generated += userAnswers[i] ? QUESTIONS[i].letterV : QUESTIONS[i].letterF;
   }
 
-  // Mostra frase divisa in gruppi
   var phraseWrap = document.getElementById('phrase-wrap');
   phraseWrap.innerHTML = '';
   var pos = 0;
@@ -449,21 +387,6 @@ function showResult() {
       sep.textContent = '·';
       phraseWrap.appendChild(sep);
     }
-  }
-
-  // Lista risposte corrette
-  var list = document.getElementById('answers-list');
-  list.innerHTML = '';
-  for (var j = 0; j < QUESTIONS.length; j++) {
-    var item = document.createElement('div');
-    item.className = 'ans-row-item';
-    var qShort = QUESTIONS[j].q.length > 50 ? QUESTIONS[j].q.substring(0, 50) + '…' : QUESTIONS[j].q;
-    var isV = QUESTIONS[j].correct;
-    item.innerHTML =
-      '<span class="ans-num">' + (j + 1) + '.</span>' +
-      '<span class="ans-q-text">' + qShort + '</span>' +
-      '<span class="ans-correct-label ' + (isV ? 'v' : 'f') + '">' + (isV ? '✓ VERO' : '✗ FALSO') + '</span>';
-    list.appendChild(item);
   }
 
   show('result');
