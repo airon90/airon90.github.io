@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il turno della carta</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#12293a;
+    --paper:#f8f3e7;
+    --paper-shadow:#e4dcc7;
+    --sky:#173b52;
+    --sky-deep:#0d2536;
+    --stamp:#b8442f;
+    --stamp-dark:#8f3222;
+    --thread:#8b7355;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 20% -10%, #244c68 0%, transparent 55%),
+      linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%);
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+
+  .scene{
+    width:100%;
+    max-width:460px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:28px;
+  }
+
+  .heading{
+    text-align:center;
+    color:#f2ede0;
+  }
+
+  .heading .eyebrow{
+    display:block;
+    font-size:14px;
+    letter-spacing:0.02em;
+    color:#9fb8c9;
+    margin-bottom:8px;
+  }
+
+  .heading h1{
+    font-family:'Lora', serif;
+    font-weight:600;
+    font-size:clamp(28px, 6vw, 36px);
+    margin:0;
+    line-height:1.15;
+  }
+
+  .postcard{
+    position:relative;
+    width:100%;
+    background:var(--paper);
+    border-radius:2px;
+    box-shadow:
+      0 1px 0 var(--paper-shadow) inset,
+      0 18px 40px -12px rgba(6,18,28,0.55);
+    padding:34px 30px 28px;
+  }
+
+  .postcard::before{
+    content:"";
+    position:absolute;
+    inset:10px;
+    border:1px solid rgba(18,41,58,0.18);
+    pointer-events:none;
+  }
+
+  .field-row{
+    display:flex;
+    gap:10px;
+    align-items:stretch;
+    position:relative;
+    z-index:1;
+  }
+
+  label{
+    display:block;
+    font-size:13px;
+    color:#5c5140;
+    margin-bottom:10px;
+  }
+
+  input[type="date"]{
+    flex:1;
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    padding:12px 12px;
+    border:1px solid #c9bfa4;
+    background:#fffdf8;
+    color:var(--ink);
+    border-radius:2px;
+  }
+
+  input[type="date"]:focus{
+    outline:2px solid var(--stamp);
+    outline-offset:1px;
+  }
+
+  button{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    color:#fdf2ea;
+    background:var(--stamp);
+    border:none;
+    padding:0 22px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background 0.15s ease;
+  }
+
+  button:hover{ background:var(--stamp-dark); }
+  button:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+
+  button.secondario{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid #c9bfa4;
+  }
+
+  button.secondario:hover{ background:#efe8d6; }
+
+  .actions{
+    display:flex;
+    gap:8px;
+  }
+
+  .result{
+    margin-top:26px;
+    padding-top:22px;
+    border-top:1px dashed #c9bfa4;
+    position:relative;
+    z-index:1;
+    min-height:96px;
+  }
+
+  .result .placeholder{
+    color:#8a806c;
+    font-size:14px;
+  }
+
+  .result-content{
+    animation:reveal 0.5s cubic-bezier(.2,.7,.3,1) both;
+  }
+
+  @keyframes reveal{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .result-line{
+    font-size:15px;
+    color:#5c5140;
+    margin:0 0 6px;
+  }
+
+  .result-name{
+    font-family:'Lora', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(26px, 7vw, 34px);
+    color:var(--stamp-dark);
+    margin:0 0 12px;
+  }
+
+  .result-date{
+    display:inline-block;
+    font-size:13px;
+    letter-spacing:0.03em;
+    color:#7a7057;
+    border:1px solid #c9bfa4;
+    border-radius:20px;
+    padding:4px 12px;
+  }
+
+  .stamp-mark{
+    position:absolute;
+    top:18px;
+    right:22px;
+    width:52px;
+    height:52px;
+    border:2px solid var(--stamp);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotate(-8deg);
+    opacity:0.85;
+  }
+
+  .stamp-mark span{
+    font-family:'Lora', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:12px;
+    color:var(--stamp);
+  }
+
+  footer{
+    color:#7c93a4;
+    font-size:12.5px;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="heading">
+    <span class="eyebrow">Calendario della carta</span>
+    <h1>A chi tocca, questo lunedì?</h1>
+  </div>
+
+  <div class="postcard">
+    <label for="data-input">Scegli una data</label>
+    <div class="field-row">
+      <input type="date" id="data-input">
+      <div class="actions">
+        <button id="oggi-btn" class="secondario" type="button">Oggi</button>
+        <button id="calcola-btn" type="button">Trova</button>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <p class="placeholder">Scegli una data e scopri chi deve portare fuori la carta.</p>
+    </div>
+  </div>
+
+  <footer>La rotazione segue l'ordine: Massimiliano, Maria Rosa, Piero, Michael, Annarita.</footer>
+</div>
+
+<script>
+  const persone = ["Massimiliano", "Maria Rosa", "Piero", "Michael", "Annarita"];
+  const RIFERIMENTO = new Date(2026, 8, 6); // 6 settembre 2026
+  const INDICE_INIZIALE = 2;
+
+  const giorniSettimana = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+
+  function trovaPersonaLunedi(dataInput) {
+    let data = new Date(RIFERIMENTO);
+    let indice = INDICE_INIZIALE;
+
+    while (true) {
+      if (data.getDay() === 1) { // 1 = lunedì
+        if (data.getTime() >= dataInput.getTime()) {
+          return { data: new Date(data), persona: persone[indice % persone.length] };
+        }
+        indice += 1;
+      }
+      data.setDate(data.getDate() + 1);
+    }
+  }
+
+  function formattaData(d) {
+    const gg = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    return `${gg}/${mm}/${d.getFullYear()}`;
+  }
+
+  function mostraRisultato() {
+    const input = document.getElementById("data-input");
+    const resultDiv = document.getElementById("result");
+
+    if (!input.value) {
+      resultDiv.innerHTML = '<p class="placeholder">Scegli prima una data.</p>';
+      return;
+    }
+
+    const [anno, mese, giorno] = input.value.split("-").map(Number);
+    const dataScelta = new Date(anno, mese - 1, giorno);
+
+    const { data: lunedi, persona } = trovaPersonaLunedi(dataScelta);
+    const eOggiLunedi = dataScelta.getDay() === 1 && lunedi.getTime() === dataScelta.getTime();
+    const frase = eOggiLunedi
+      ? "Oggi deve portare fuori i bidoni della carta"
+      : "Lunedì prossimo deve portare fuori i bidoni della carta";
+
+    resultDiv.innerHTML = `
+      <div class="result-content">
+        <div class="stamp-mark"><span>${giorniSettimana[lunedi.getDay()]}</span></div>
+        <p class="result-line">${frase}</p>
+        <p class="result-name">${persona}</p>
+        <span class="result-date">${formattaData(lunedi)}</span>
+      </div>
+    `;
+  }
+
+  function dataOdiernaISO() {
+    const oggi = new Date();
+    const aaaa = oggi.getFullYear();
+    const mm = String(oggi.getMonth() + 1).padStart(2, "0");
+    const gg = String(oggi.getDate()).padStart(2, "0");
+    return `${aaaa}-${mm}-${gg}`;
+  }
+
+  function impostaOggi() {
+    document.getElementById("data-input").value = dataOdiernaISO();
+    mostraRisultato();
+  }
+
+  document.getElementById("calcola-btn").addEventListener("click", mostraRisultato);
+  document.getElementById("oggi-btn").addEventListener("click", impostaOggi);
+  document.getElementById("data-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") mostraRisultato();
+  });
+
+  // Alla prima apertura della pagina la data è già quella di oggi
+  document.getElementById("data-input").value = dataOdiernaISO();
+  mostraRisultato();
+</script>
+
+</body>
+</html>
