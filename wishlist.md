@@ -8,11 +8,6 @@
 	* *AngusMcSix and the Sword of Power*
 * After Forever
 	* *Prison of Desire*
-* Against Myself
-	* *Tides of Insanity*
-	* *Unity*
-	* *Odissey to Reflextion*
-	* *Sky Ashes*
 * Alestorm
 	* *Seventh Rum of a Seventh Rum*
 	* *Curse of the Crystal Coconut*
@@ -216,8 +211,6 @@
 	* *Episode*
 * Symphony X
 	* *The Divine Wings of Tragedy*
-* System of a Down
-	* *Hypnotize*
 * Talco
 	* *Videogame*
 	* *Tutti assolti*
